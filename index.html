@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mr: Wael Walid Mohamed</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1c1210;color:#e9d9b8;font-family:Tahoma,Arial,sans-serif;direction:rtl}.c{max-width:420px;width:90%;padding:28px;border:1px solid #b8923f;border-radius:14px;background:#2a1b17;text-align:center}h1{font-size:22px;color:#d4af5f;margin:0 0 10px}p{line-height:1.8;font-size:15px}input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #b8923f;background:#1c1210;color:#fff;font-size:16px;direction:ltr;text-align:left}button{display:inline-block;margin-top:12px;padding:12px 24px;border:0;border-radius:8px;background:#b8923f;color:#1c1210;font-size:16px;font-weight:bold;cursor:pointer}</style></head>
+<body><div class="c" id="m"><h1>Mr: Wael Walid Mohamed</h1><p>للاطلاع على السيرة الذاتية، سجّل اسمك ورقمك للدخول إلى المنصة.</p>
+<input id="n" placeholder="الاسم" style="direction:rtl;text-align:right"><input id="e" type="tel" placeholder="رقم الجوال مع كود الدولة +966 / +20 / +971"><button id="go" onclick="send()">اضغط للفتح</button></div>
+<script>
+var API="https://script.google.com/macros/s/AKfycbwZgzjTzY8wRiZn_FJdS3WIZrLzAQnPupEsxgbe6IPx_HO2POZWkF-lRkXmKglNbk2zIg/exec";
+var id=null,iv=null,done=false,shown=false,busy=false;
+function st(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(x){return null}}
+function setId(v){id=v;st("gid",v);try{history.replaceState(null,"",v?"#"+v:location.pathname)}catch(x){}}
+function call(q){return fetch(API+"?"+q).then(function(r){return r.json()})}
+function box(h){document.getElementById("m").innerHTML=h}
+function wait(){shown=true;box("<h1>تم إرسال الطلب</h1><p>في انتظار موافقة وائل. سيبها مفتوحة وهتفتح تلقائيا بعد الموافقة.</p>");if(!iv)iv=setInterval(poll,3000)}
+function send(){var n=document.getElementById("n").value.trim(),m=document.getElementById("e").value.trim();if(!n||m.length<8){alert("اكتب الاسم ورقم الجوال صح");return}document.getElementById("go").disabled=true;call("api=req&n="+encodeURIComponent(n)+"&m="+encodeURIComponent(m)).then(function(r){if(!r.ok){box("<h1>تعذر الإرسال</h1><p>"+r.msg+"</p>");return}setId(r.id);wait();poll()}).catch(function(){box("<h1>تعذر الإرسال</h1><p>حدّث الصفحة وحاول مرة أخرى.</p>")})}
+function poll(){if(done||!id||busy)return;busy=true;call("api=st&id="+encodeURIComponent(id)).then(function(r){busy=false;if(done)return;
+if(r.status=="approved"){done=true;if(iv)clearInterval(iv);box("<h1>تمت الموافقة</h1><p>جاري فتح السيرة الذاتية...</p>");call("api=cv&id="+encodeURIComponent(id)).then(function(o){if(o.h){document.open();document.write(o.h);document.close()}else{setId(null);box("<h1>انتهت صلاحية الرابط</h1><p>حدّث الصفحة وسجّل من جديد.</p>")}}).catch(function(){done=false;busy=false})}
+else if(r.status=="rejected"){done=true;if(iv)clearInterval(iv);setId(null);box("<h1>لم تتم الموافقة</h1><p>تم رفض الطلب.</p>")}
+else if(r.status=="none"){setId(null)}else if(!shown){wait()}}).catch(function(){busy=false})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});window.addEventListener("focus",poll);window.addEventListener("pageshow",poll);
+var h=(location.hash||"").replace("#","");var g=/^[0-9a-f-]{20,}$/.test(h)?h:st("gid");if(g){id=g;poll()}
+</script></body></html>
